@@ -53,7 +53,7 @@ public final class Configuration {
     }
 
     // Convenience getters
-    public String getSerialPort() { return get("serial.port"); }
+    public String getSerialDevice() { return get("serial.device"); }
     public int getSerialBaud() { return getInt("serial.baudrate", 38400); }
     public int getSerialDataBits() { return getInt("serial.databits", 8); }
     public int getSerialStopBits() { return getInt("serial.stopbits", 1); }

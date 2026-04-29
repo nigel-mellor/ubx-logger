@@ -13,37 +13,48 @@ public class Main {
             return;
         }
 
-        // Determine which port to use
-        // Priority: Command line arg > Configuration (File/Env/SysProp) > default 0
-        int portIndex = -1;
-        
+        // Determine which device to use
+        // Priority: Command line arg > Configuration (File/Env/SysProp)
+        String targetDevice = null;
         if (args.length > 0) {
-            try {
-                portIndex = Integer.parseInt(args[0]);
-            } catch (final NumberFormatException e) {
-                System.err.println("Invalid port index in args, checking configuration...");
+            targetDevice = args[0];
+        } else {
+            targetDevice = config.getSerialDevice();
+        }
+
+        SerialPort comPort = null;
+
+        if (targetDevice != null) {
+            // 1. Try finding by system port name (e.g., tty.usbserial-10)
+            for (final SerialPort port : ports) {
+                if (port.getSystemPortName().equalsIgnoreCase(targetDevice)) {
+                    comPort = port;
+                    break;
+                }
+            }
+
+            // 2. Try as a port index if finding by name failed
+            if (comPort == null) {
+                try {
+                    final int portIndex = Integer.parseInt(targetDevice);
+                    if (portIndex >= 0 && portIndex < ports.length) {
+                        comPort = ports[portIndex];
+                    }
+                } catch (final NumberFormatException ignored) {
+                    // Not an index
+                }
             }
         }
 
-        if (portIndex == -1) {
-            final String configPort = config.getSerialPort();
-            try {
-                portIndex = Integer.parseInt(configPort);
-            } catch (final NumberFormatException e) {
-                // Final fallback
-            }
-        }
-
-        if (portIndex < 0 || portIndex >= ports.length) {
-            System.err.println("Available serial ports:");
+        if (comPort == null) {
+            System.err.println("Requested device not found or not specified.");
+            System.err.println("Available serial devices:");
             for (int i = 0; i < ports.length; i++) {
                 System.out.printf("[%d] %s (%s)%n", i, ports[i].getSystemPortName(), ports[i].getDescriptivePortName());
             }
-            System.err.println("Port index " + portIndex + " out of range.");
             return;
         }
 
-        final SerialPort comPort = ports[portIndex];
         System.out.printf("Opening port: %s...%n", comPort.getSystemPortName());
 
         comPort.setBaudRate(config.getSerialBaud());

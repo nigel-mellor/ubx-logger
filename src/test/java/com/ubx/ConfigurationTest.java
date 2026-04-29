@@ -8,8 +8,8 @@ public class ConfigurationTest {
 
     @BeforeEach
     public void setUp() {
-        System.clearProperty("serial.baud");
-        System.clearProperty("serial.port");
+        System.clearProperty("serial.baudrate");
+        System.clearProperty("serial.device");
     }
 
     @Test
@@ -41,7 +41,7 @@ public class ConfigurationTest {
         final Configuration config = new Configuration();
         // Since we can't easily set Env Vars in a running JVM test,
         // we'll just test the logic that maps keys to env var names.
-        assertEquals("SERIAL_PORT", "serial.port".replace('.', '_').toUpperCase());
+        assertEquals("SERIAL_DEVICE", "serial.device".replace('.', '_').toUpperCase());
         assertEquals("SERIAL_BAUDRATE", "serial.baudrate".replace('.', '_').toUpperCase());
     }
 }

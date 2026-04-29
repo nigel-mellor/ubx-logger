@@ -27,13 +27,19 @@ mvn clean install
 
 ### 2. Run the Application
 
-The application will list available serial ports on your system. You can select the port connected to your u-blox device.
+The application will list available serial devices on your system. You can select the device connected to your u-blox unit by its name (e.g., `tty.usbserial-10`) or its index.
 
 ```bash
 mvn exec:java -Dexec.mainClass="com.ubx.Main"
 ```
 
-To specify a port index directly:
+To specify a device name or index directly:
+
+```bash
+mvn exec:java -Dexec.mainClass="com.ubx.Main" -Dexec.args="tty.usbserial-10"
+```
+
+or
 
 ```bash
 mvn exec:java -Dexec.mainClass="com.ubx.Main" -Dexec.args="0"
@@ -43,7 +49,7 @@ mvn exec:java -Dexec.mainClass="com.ubx.Main" -Dexec.args="0"
 
 ### MacOS Support
 The application includes specific optimizations for MacOS (Darwin):
-- **Serial Port Discovery**: Optimized to identify `/dev/tty.usbserial-*` devices.
+- **Serial Device Discovery**: Optimized to identify `/dev/tty.usbserial-*` devices.
 - **Timeout Handling**: Uses `getInputStreamWithSuppressedTimeoutExceptions()` to handle aggressive timeout behaviors in certain MacOS USB-serial drivers, ensuring the input stream remains resilient and adheres to the standard Java `InputStream` contract.
 
 ## Protocol Support
@@ -59,21 +65,21 @@ The logger currently targets the **UBX-NAV-PVT** message (Class `0x01`, ID `0x07
 
 - `UbxParser`: The core state engine that identifies sync characters (`0xB5 0x62`) and validates the Fletcher-8 checksum.
 - `NavPvt`: A record-based decoder that transforms raw bytes into a typed navigation object.
-- `Main`: Manages the serial port lifecycle and data streaming.
+- `Main`: Manages the serial device lifecycle and data streaming.
 
 ## Configuration
 
 The application can be configured via `src/main/resources/application.properties`, environment variables, or system properties.
 
 ### Priority
-1. **Environment Variables** (e.g., `SERIAL_BAUD=115200`)
-2. **System Properties** (e.g., `-Dserial.baud=115200`)
+1. **Environment Variables** (e.g., `SERIAL_DEVICE=tty.usbserial-10`)
+2. **System Properties** (e.g., `-Dserial.device=0`)
 3. **Property File** (`application.properties`)
 
 ### Settings
 | Property | Env Var | Default | Description |
 |----------|---------|---------|-------------|
-| `serial.port` | `SERIAL_PORT` | `0` | Index of the serial port to use. |
+| `serial.device` | `SERIAL_DEVICE` | (None) | Name (e.g., `tty.usbserial-10`) or Index of the serial device. |
 | `serial.baudrate` | `SERIAL_BAUDRATE` | `38400` | Baud rate for the serial connection. |
 | `serial.databits` | `SERIAL_DATABITS` | `8` | Number of data bits. |
 | `serial.stopbits` | `SERIAL_STOPBITS` | `1` | Number of stop bits. |
