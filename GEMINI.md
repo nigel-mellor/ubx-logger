@@ -29,6 +29,7 @@ Provide a robust, high-performance Java application to parse u-blox UBX protocol
 - **Idiomatic Java**: Prefer `record` types for data transfer objects and `sealed` interfaces where appropriate for protocol hierarchy.
 - **Surgical Edits**: When modifying existing code, maintain the exact architectural patterns (e.g., the parser's state machine).
 - **Documentation Integrity**: `README.md` must be updated concurrently with any changes to application functionality, configuration parameters, or build requirements to ensure it remains a truthful representation of the project state.
+- **Documentation-Code Coupling**: Any structural refactoring—including renaming classes, interfaces, or configuration keys—**MUST** be coupled with a comprehensive audit of `README.md`, `GEMINI.md`, and any project-level documentation. This audit must occur in the same turn as the code change to ensure the documentation remains a single source of truth for the project's current state.
 - **Testing**: Every functional change must be accompanied by a unit test (in `src/test/java`) utilizing captured or synthetic hex strings.
 
 ### Project Guardrails
@@ -41,5 +42,5 @@ Provide a robust, high-performance Java application to parse u-blox UBX protocol
 ## Future Prompt Context
 When extending this project (e.g., adding `NAV-POSLLH` or `NAV-VELNED`):
 1.  Extend the `UbxParser` state machine or callback system.
-2.  Create corresponding `record` models in `com.ubx`.
+2.  Create corresponding `record` models implementing `INavMessage` in `com.ubx`.
 3.  Update the `Main` listener to dispatch new message types.

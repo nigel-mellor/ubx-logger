@@ -12,15 +12,15 @@ public class UbxParserTest {
     public void testNavPvtParsing() {
         // Sample UBX-NAV-PVT packet (header + payload + checksum)
         // Header: B5 62 [Class] [ID] [Length LSB] [Length MSB]
-        final byte[] packet = new byte[6 + NavPvt.PAYLOAD_LENGTH + 2];
+        final byte[] packet = new byte[6 + NavPvtMessage.PAYLOAD_LENGTH + 2];
         packet[0] = (byte)0xB5; packet[1] = (byte)0x62; // Sync
-        packet[2] = (byte)NavPvt.MSG_CLASS;
-        packet[3] = (byte)NavPvt.MSG_ID;
-        packet[4] = (byte)(NavPvt.PAYLOAD_LENGTH & 0xFF);
-        packet[5] = (byte)((NavPvt.PAYLOAD_LENGTH >> 8) & 0xFF);
+        packet[2] = (byte)INavMessage.MSG_CLASS;
+        packet[3] = (byte)NavPvtMessage.MSG_ID;
+        packet[4] = (byte)(NavPvtMessage.PAYLOAD_LENGTH & 0xFF);
+        packet[5] = (byte)((NavPvtMessage.PAYLOAD_LENGTH >> 8) & 0xFF);
 
         // Fill payload with some recognizable data
-        final ByteBuffer payloadBuf = ByteBuffer.allocate(NavPvt.PAYLOAD_LENGTH).order(ByteOrder.LITTLE_ENDIAN);
+        final ByteBuffer payloadBuf = ByteBuffer.allocate(NavPvtMessage.PAYLOAD_LENGTH).order(ByteOrder.LITTLE_ENDIAN);
         payloadBuf.putInt(0); // iTOW
         payloadBuf.putShort((short)2024); // year
         payloadBuf.put((byte)4); // month
@@ -32,7 +32,7 @@ public class UbxParserTest {
         payloadBuf.position(20); // Skip to fixType
         payloadBuf.put((byte)3); // fixType
         
-        System.arraycopy(payloadBuf.array(), 0, packet, 6, NavPvt.PAYLOAD_LENGTH);
+        System.arraycopy(payloadBuf.array(), 0, packet, 6, NavPvtMessage.PAYLOAD_LENGTH);
 
         // Recalculate checksum for the packet
         int ckA = 0, ckB = 0;
@@ -43,10 +43,10 @@ public class UbxParserTest {
         packet[packet.length - 2] = (byte)ckA;
         packet[packet.length - 1] = (byte)ckB;
 
-        final AtomicReference<NavPvt> result = new AtomicReference<>();
+        final AtomicReference<NavPvtMessage> result = new AtomicReference<>();
         final UbxParser parser = new UbxParser(msg -> {
-            if (msg.msgClass() == NavPvt.MSG_CLASS && msg.msgId() == NavPvt.MSG_ID) {
-                result.set(NavPvt.parse(msg.payload()));
+            if (msg.msgClass() == INavMessage.MSG_CLASS && msg.msgId() == NavPvtMessage.MSG_ID) {
+                result.set(NavPvtMessage.parse(msg.payload()));
             }
         });
 
@@ -83,10 +83,10 @@ public class UbxParserTest {
         packet[packet.length - 2] = (byte)ckA;
         packet[packet.length - 1] = (byte)ckB;
 
-        final AtomicReference<Nav> result = new AtomicReference<>();
+        final AtomicReference<INavMessage> result = new AtomicReference<>();
         final UbxParser parser = new UbxParser(msg -> {
-            if (msg.msgClass() == Nav.MSG_CLASS && msg.msgId() == 0x02) {
-                result.set(Nav.parse(msg.msgClass(), msg.msgId(), msg.payload()));
+            if (msg.msgClass() == INavMessage.MSG_CLASS && msg.msgId() == 0x02) {
+                result.set(INavMessage.parse(msg.msgClass(), msg.msgId(), msg.payload()));
             }
         });
 

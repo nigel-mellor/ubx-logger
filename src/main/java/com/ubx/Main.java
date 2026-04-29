@@ -72,21 +72,23 @@ public class Main {
 
 
         final UbxParser parser = new UbxParser(msg -> {
-            if (msg.msgClass() == Nav.MSG_CLASS) {
-                if (msg.msgId() == NavPvt.MSG_ID) {
+            if (msg.msgClass() == INavMessage.MSG_CLASS) {
+                final INavMessage navMsg;
+                if (msg.msgId() == NavPvtMessage.MSG_ID) {
                     try {
-                        final NavPvt navPvt = NavPvt.parse(msg.payload());
-                        System.out.println(navPvt);
+                        navMsg = NavPvtMessage.parse(msg.payload());
                     } catch (final Exception e) {
                         System.err.println("Error parsing NAV-PVT: " + e.getMessage());
+                        return;
                     }
                 } else {
-                    try {
-                        final Nav genericNav = Nav.parse(msg.msgClass(), msg.msgId(), msg.payload());
-                        System.out.println(genericNav);
-                    } catch (final Exception e) {
-                        System.err.println("Error reporting generic NAV: " + e.getMessage());
-                    }
+                    navMsg = INavMessage.parse(msg.msgClass(), msg.msgId(), msg.payload());
+                }
+
+                // Handle the message based on its concrete type
+                switch (navMsg) {
+                    case NavPvtMessage pvt -> System.out.println(pvt);
+                    case GenericNavMessage generic -> System.out.println(generic);
                 }
             }
         });

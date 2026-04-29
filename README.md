@@ -64,7 +64,7 @@ The logger currently targets the **UBX-NAV-PVT** message (Class `0x01`, ID `0x07
 ## Architecture
 
 - `UbxParser`: The core state engine that identifies sync characters (`0xB5 0x62`) and validates the Fletcher-8 checksum.
-- `NavPvt`: A record-based decoder that transforms raw bytes into a typed navigation object.
+- `NavPvtMessage`: A record-based decoder that transforms raw bytes into a typed navigation object.
 - `Main`: Manages the serial device lifecycle and data streaming.
 
 ## Configuration
@@ -96,9 +96,9 @@ mvn test
 ### Extending the Parser
 
 To add support for a new UBX message:
-1. Define a new `record` in `com.ubx` (similar to `NavPvt`).
+1. Define a new `record` in `com.ubx` (e.g., `NavPosLlhMessage`) that implements `INavMessage`.
 2. Define its Class, ID, and Length constants.
-3. Update the parser callback in `Main.java` to handle the new message type.
+3. Update the parser callback in `Main.java` to handle the new message type and add it to the pattern matching `switch`.
 
 ## License
 

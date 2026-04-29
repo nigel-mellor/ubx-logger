@@ -7,7 +7,8 @@ import java.nio.ByteOrder;
  * Represents a UBX-NAV-PVT message (Navigation Position Velocity Time Solution).
  * Class 0x01, ID 0x07, Length 92 bytes.
  */
-public record NavPvt(
+public record NavPvtMessage(
+    byte[] payload,
     long iTOW,     // ms
     int year,
     int month,
@@ -40,12 +41,21 @@ public record NavPvt(
     double headVeh,// deg
     short magDec,  // deg
     int magAcc     // deg
-) {
-    public static final int MSG_CLASS = 0x01;
+) implements INavMessage {
     public static final int MSG_ID = 0x07;
     public static final int PAYLOAD_LENGTH = 92;
 
-    public static NavPvt parse(final byte[] payload) {
+    @Override
+    public int msgClass() {
+        return MSG_CLASS;
+    }
+
+    @Override
+    public int msgId() {
+        return MSG_ID;
+    }
+
+    public static NavPvtMessage parse(final byte[] payload) {
         if (payload.length != PAYLOAD_LENGTH) {
             throw new IllegalArgumentException("Payload length must be " + PAYLOAD_LENGTH + ", got " + payload.length);
         }
@@ -86,7 +96,8 @@ public record NavPvt(
         final short magDec = buffer.getShort();
         final int magAcc = buffer.getShort() & 0xFFFF;
 
-        return new NavPvt(
+        return new NavPvtMessage(
+            payload,
             iTOW, year, month, day, hour, min, sec, valid, tAcc, nano,
             fixType, flags, flags2, numSV, lon, lat, height, hMSL, hAcc, vAcc,
             velN, velE, velD, gSpeed, headMot, sAcc, headAcc, pDOP, flags3,
